@@ -3,7 +3,7 @@ const React = require("react");
 const RDS = require("react-dom/server");
 const sharp = require("sharp");
 const { MdMemory, MdDeveloperBoard } = require("react-icons/md");
-const { TbEngine, TbGauge, TbDropletCog } = require("react-icons/tb");
+const { TbPlane, TbDrone, TbNavigation } = require("react-icons/tb");
 
 const NAVY = "0A0F24", CARD = "121A36", LINE = "3A4570", ORANGE = "F2591E",
   WHITE = "FFFFFF", MUTED = "AEB6D3", ROWA = "131B38", ROWB = "0E1530";
@@ -26,17 +26,17 @@ function frame(pres, s, title, subtitle) {
   const pres = new pptxgen();
   pres.layout = "LAYOUT_WIDE"; // 13.33 x 7.5
   pres.theme = { headFontFace: "Arial", bodyFontFace: "Arial" };
-  pres.title = "FCU Types and Mission Computers";
+  pres.title = "Flight Control Units and Mission Computers";
 
   // ---------- Slide 1: three FCU types ----------
   const s1 = pres.addSlide();
-  frame(pres, s1, "Fuel Control Units", null);
+  frame(pres, s1, "Flight Control Units", null);
   const fcus = [
-    { name: "FCU Type 1", icon: await icon(TbDropletCog) },
-    { name: "FCU Type 2", icon: await icon(TbGauge) },
-    { name: "FCU Type 3", icon: await icon(TbEngine) },
+    { name: "FCU Type 1", icon: await icon(TbPlane) },
+    { name: "FCU Type 2", icon: await icon(TbDrone) },
+    { name: "FCU Type 3", icon: await icon(TbNavigation) },
   ];
-  const specs = ["Engine application", "Fuel flow range", "Supply voltage", "Control interface", "Mass", "Dimensions (L × W × H)", "Status"];
+  const specs = ["Platform", "Processor / Redundancy", "Sensors (IMU / GNSS / ADC)", "Interfaces", "Mass", "Dimensions (L × W × H)", "Status"];
   const cw = 3.85, gap = 0.4, x0 = (13.333 - (3 * cw + 2 * gap)) / 2;
   fcus.forEach((f, i) => {
     const x = x0 + i * (cw + gap);
