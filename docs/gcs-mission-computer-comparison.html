@@ -1,0 +1,250 @@
+<title>GCS Planning: Mission Computer vs None</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: two mirrored avionics schematics side by side (stacked on phones), then a spec-sheet comparison table */
+:root {
+  --bg: #f4f6f8;
+  --panel: #ffffff;
+  --fg: #16202b;
+  --muted: #5b6876;
+  --line: #d3dae2;
+  --ground: #e9eef3;
+  --link: #0f7c9c;
+  --mc: #c46a00;
+  --mc-soft: #fff1df;
+  --warn: #b3362c;
+  --ok: #2f7d4f;
+  --font-display: "Barlow Semi Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e141a; --panel: #151d25; --fg: #e3e9ef; --muted: #93a1af; --line: #2b3742;
+    --ground: #1b2530; --link: #4cc0e0; --mc: #f0a040; --mc-soft: #33240f; --warn: #ef7a6f; --ok: #6cc391;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e141a; --panel: #151d25; --fg: #e3e9ef; --muted: #93a1af; --line: #2b3742;
+  --ground: #1b2530; --link: #4cc0e0; --mc: #f0a040; --mc-soft: #33240f; --warn: #ef7a6f; --ok: #6cc391;
+  color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.55;
+}
+.wrap {
+  max-width: 1180px; margin: 0 auto;
+  padding-block: 40px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 32px;
+}
+header { display: grid; gap: 8px; max-width: 70ch; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(28px, 4vw, 40px); line-height: 1.1; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 600; font-size: 22px; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+.lede { color: var(--muted); }
+.panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 20px; }
+figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+figcaption { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.tag { font-family: var(--font-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; padding: 2px 8px; border-radius: 4px; border: 1px solid currentColor; }
+.tag.a { color: var(--muted); }
+.tag.b { color: var(--mc); }
+svg { width: 100%; height: auto; display: block; }
+
+/* SVG styling via tokens */
+.zone { fill: var(--ground); }
+.box { fill: var(--panel); stroke: var(--fg); stroke-width: 1.5; }
+.box-mc { fill: var(--mc-soft); stroke: var(--mc); stroke-width: 2; }
+.ghost { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 5; }
+.t-title { font-family: var(--font-display); font-weight: 600; font-size: 17px; fill: var(--fg); }
+.t-sub { font-family: var(--font-body); font-size: 11.5px; fill: var(--muted); }
+.t-ghost { font-family: var(--font-body); font-size: 12px; fill: var(--muted); font-style: italic; }
+.t-zone { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .1em; fill: var(--muted); }
+.t-mc { font-family: var(--font-display); font-weight: 700; font-size: 17px; fill: var(--mc); }
+.t-lbl { font-family: var(--font-mono); font-size: 10.5px; fill: var(--fg); }
+.datalink { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 4; }
+.flow { stroke: var(--link); stroke-width: 1.8; fill: none; }
+.flow-heavy { stroke: var(--link); stroke-width: 5; fill: none; opacity: .85; }
+.flow-mc { stroke: var(--mc); stroke-width: 1.8; fill: none; }
+.pill { fill: var(--panel); stroke: var(--link); stroke-width: 1; }
+.ah-link { fill: var(--link); }
+.ah-mc { fill: var(--mc); }
+.loop-bg-warn { fill: none; stroke: var(--warn); stroke-width: 1.2; }
+.loop-bg-ok { fill: none; stroke: var(--ok); stroke-width: 1.2; }
+.t-loop-warn { font-family: var(--font-mono); font-size: 10.5px; fill: var(--warn); letter-spacing: .06em; }
+.t-loop-ok { font-family: var(--font-mono); font-size: 10.5px; fill: var(--ok); letter-spacing: .06em; }
+.t-loop { font-family: var(--font-body); font-size: 12px; fill: var(--fg); }
+
+.same { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: grid; gap: 6px; max-width: 80ch; }
+.same strong { font-family: var(--font-display); font-size: 17px; font-weight: 600; }
+
+.table-wrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; min-width: 680px; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 11px 14px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+thead th { font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+thead th.col-b { color: var(--mc); }
+tbody th { font-weight: 600; width: 22%; }
+td { color: var(--fg); }
+.legend { display: flex; flex-wrap: wrap; gap: 18px; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.sw { width: 26px; height: 0; border-top: 2px solid var(--link); display: inline-block; }
+.sw.heavy { border-top-width: 5px; }
+.sw.mc { border-top-color: var(--mc); }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">UAS architecture · GCS-planned missions</div>
+    <h1>Planning on the ground, executing in the air: with and without a mission computer</h1>
+    <p class="lede">In both setups the ground control station (GCS) plans the mission. What changes is who carries that plan out on board, where decisions get made during flight, and how much depends on the datalink.</p>
+  </header>
+
+  <div class="panels">
+    <!-- PANEL A: without mission computer -->
+    <figure>
+      <figcaption><span class="tag a">A</span><h2>Without mission computer</h2></figcaption>
+      <svg viewBox="0 0 480 600" role="img" aria-labelledby="ta da">
+        <title id="ta">Architecture without a mission computer</title>
+        <desc id="da">The GCS uploads waypoints directly to the flight controller and sends camera commands to the payload. Telemetry and raw video stream back to the GCS, where the operator makes all in-flight decisions.</desc>
+        <defs>
+          <marker id="aA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah-link"/></marker>
+          <marker id="aH" viewBox="0 0 10 10" refX="7" refY="5" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah-link"/></marker>
+        </defs>
+        <rect class="zone" x="0" y="0" width="480" height="160" rx="6"/>
+        <text class="t-zone" x="16" y="20">GROUND</text>
+        <text class="t-zone" x="240" y="184" text-anchor="middle">AIRCRAFT</text>
+        <line class="datalink" x1="0" y1="160" x2="480" y2="160"/>
+        <text class="t-zone" x="240" y="154" text-anchor="middle">RF DATALINK</text>
+
+        <rect class="box" x="40" y="32" width="400" height="88" rx="8"/>
+        <text class="t-title" x="240" y="66" text-anchor="middle">Ground control station</text>
+        <text class="t-sub" x="240" y="86" text-anchor="middle">Plans the route · flies the payload · monitors</text>
+        <text class="t-sub" x="240" y="103" text-anchor="middle">Operator replans by hand during flight</text>
+
+        <!-- flows -->
+        <line class="flow" x1="60" y1="122" x2="60" y2="426" marker-end="url(#aA)"/>
+        <line class="flow" x1="140" y1="428" x2="140" y2="124" marker-end="url(#aA)"/>
+        <line class="flow" x1="340" y1="122" x2="340" y2="426" marker-end="url(#aA)"/>
+        <line class="flow-heavy" x1="420" y1="428" x2="420" y2="132" marker-end="url(#aH)"/>
+
+        <rect class="pill" x="12" y="190" width="96" height="22" rx="11"/>
+        <text class="t-lbl" x="60" y="205" text-anchor="middle">Waypoints ↓</text>
+        <rect class="pill" x="92" y="244" width="96" height="22" rx="11"/>
+        <text class="t-lbl" x="140" y="259" text-anchor="middle">Telemetry ↑</text>
+        <rect class="pill" x="288" y="190" width="104" height="22" rx="11"/>
+        <text class="t-lbl" x="340" y="205" text-anchor="middle">Camera cmds ↓</text>
+        <rect class="pill" x="364" y="244" width="104" height="22" rx="11"/>
+        <text class="t-lbl" x="416" y="259" text-anchor="middle">Raw video ↑</text>
+
+        <rect class="ghost" x="170" y="290" width="140" height="80" rx="8"/>
+        <text class="t-ghost" x="240" y="324" text-anchor="middle">No onboard</text>
+        <text class="t-ghost" x="240" y="342" text-anchor="middle">mission logic</text>
+
+        <rect class="box" x="20" y="430" width="180" height="70" rx="8"/>
+        <text class="t-title" x="110" y="460" text-anchor="middle">Flight controller</text>
+        <text class="t-sub" x="110" y="480" text-anchor="middle">Autopilot follows route</text>
+
+        <rect class="box" x="280" y="430" width="180" height="70" rx="8"/>
+        <text class="t-title" x="370" y="460" text-anchor="middle">Payload</text>
+        <text class="t-sub" x="370" y="480" text-anchor="middle">Camera · gimbal · sensors</text>
+
+        <rect class="loop-bg-warn" x="20" y="524" width="440" height="58" rx="6"/>
+        <text class="t-loop-warn" x="34" y="545">DECISION LOOP · THROUGH THE GROUND</text>
+        <text class="t-loop" x="34" y="566">Sensor → downlink → operator → uplink → autopilot</text>
+      </svg>
+    </figure>
+
+    <!-- PANEL B: with mission computer -->
+    <figure>
+      <figcaption><span class="tag b">B</span><h2>With mission computer</h2></figcaption>
+      <svg viewBox="0 0 480 600" role="img" aria-labelledby="tb db">
+        <title id="tb">Architecture with a mission computer</title>
+        <desc id="db">The GCS uploads a mission plan to the onboard mission computer, which sends setpoints to the flight controller, controls the payload, processes data on board, and returns status and results to the GCS.</desc>
+        <defs>
+          <marker id="aB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah-link"/></marker>
+          <marker id="aM" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah-mc"/></marker>
+        </defs>
+        <rect class="zone" x="0" y="0" width="480" height="160" rx="6"/>
+        <text class="t-zone" x="16" y="20">GROUND</text>
+        <text class="t-zone" x="16" y="184">AIRCRAFT</text>
+        <line class="datalink" x1="0" y1="160" x2="480" y2="160"/>
+        <text class="t-zone" x="464" y="154" text-anchor="end">RF DATALINK</text>
+
+        <rect class="box" x="40" y="32" width="400" height="88" rx="8"/>
+        <text class="t-title" x="240" y="66" text-anchor="middle">Ground control station</text>
+        <text class="t-sub" x="240" y="86" text-anchor="middle">Plans mission goals, areas and constraints</text>
+        <text class="t-sub" x="240" y="103" text-anchor="middle">Operator supervises and approves changes</text>
+
+        <line class="flow" x1="200" y1="122" x2="200" y2="286" marker-end="url(#aB)"/>
+        <line class="flow" x1="280" y1="288" x2="280" y2="124" marker-end="url(#aB)"/>
+        <rect class="pill" x="140" y="190" width="120" height="22" rx="11"/>
+        <text class="t-lbl" x="200" y="205" text-anchor="middle">Mission plan ↓</text>
+        <rect class="pill" x="216" y="234" width="136" height="22" rx="11"/>
+        <text class="t-lbl" x="284" y="249" text-anchor="middle">Status, results ↑</text>
+
+        <rect class="box-mc" x="110" y="290" width="260" height="80" rx="8"/>
+        <text class="t-mc" x="240" y="320" text-anchor="middle">Mission computer</text>
+        <text class="t-sub" x="240" y="340" text-anchor="middle">Runs the plan · perception · replanning</text>
+        <text class="t-sub" x="240" y="357" text-anchor="middle">Payload control · data logging</text>
+
+        <line class="flow-mc" x1="150" y1="372" x2="150" y2="426" marker-end="url(#aM)"/>
+        <line class="flow-mc" x1="180" y1="428" x2="180" y2="374" marker-end="url(#aM)"/>
+        <text class="t-lbl" x="144" y="404" text-anchor="end">Setpoints</text>
+        <text class="t-lbl" x="186" y="404">State</text>
+
+        <line class="flow-mc" x1="300" y1="372" x2="300" y2="426" marker-end="url(#aM)"/>
+        <line class="flow-mc" x1="330" y1="428" x2="330" y2="374" marker-end="url(#aM)"/>
+        <text class="t-lbl" x="294" y="404" text-anchor="end">Control</text>
+        <text class="t-lbl" x="336" y="404">Imagery</text>
+
+        <rect class="box" x="20" y="430" width="180" height="70" rx="8"/>
+        <text class="t-title" x="110" y="460" text-anchor="middle">Flight controller</text>
+        <text class="t-sub" x="110" y="480" text-anchor="middle">Stabilises and tracks setpoints</text>
+
+        <rect class="box" x="280" y="430" width="180" height="70" rx="8"/>
+        <text class="t-title" x="370" y="460" text-anchor="middle">Payload</text>
+        <text class="t-sub" x="370" y="480" text-anchor="middle">Camera · gimbal · sensors</text>
+
+        <rect class="loop-bg-ok" x="20" y="524" width="440" height="58" rx="6"/>
+        <text class="t-loop-ok" x="34" y="545">DECISION LOOP · ON BOARD</text>
+        <text class="t-loop" x="34" y="566">Sensor → mission computer → autopilot</text>
+      </svg>
+    </figure>
+  </div>
+
+  <div class="legend" aria-hidden="true">
+    <span><i class="sw"></i>Datalink traffic</span>
+    <span><i class="sw heavy"></i>High-bandwidth stream</span>
+    <span><i class="sw mc"></i>Onboard wired link (serial / Ethernet)</span>
+  </div>
+
+  <div class="same">
+    <strong>What stays the same</strong>
+    <p>The mission is planned on the GCS in both cases. Without a mission computer the plan is a fixed route the autopilot replays. With one, the plan carries goals and rules, and the aircraft works out the details in flight.</p>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th scope="col">Aspect</th><th scope="col">A · Without mission computer</th><th scope="col" class="col-b">B · With mission computer</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">What the GCS uploads</th><td>Waypoint list and payload commands</td><td>Mission plan: areas, tasks, goals, constraints</td></tr>
+        <tr><th scope="row">Who executes the plan</th><td>Flight controller, waypoint by waypoint</td><td>Mission computer, which drives the flight controller</td></tr>
+        <tr><th scope="row">In-flight replanning</th><td>Operator on the ground, then re-upload</td><td>On board, within limits set by the GCS</td></tr>
+        <tr><th scope="row">Payload handling</th><td>Commanded from the GCS; raw data sent down</td><td>Managed on board; processed results sent down</td></tr>
+        <tr><th scope="row">Datalink bandwidth</th><td>High: continuous raw video and telemetry</td><td>Lower: status, detections, compressed products</td></tr>
+        <tr><th scope="row">Reaction time</th><td>Limited by link latency and the operator</td><td>Milliseconds to seconds, on board</td></tr>
+        <tr><th scope="row">If the link drops</th><td>Failsafe only: hold, return home or land</td><td>Can keep working on the mission, then report back</td></tr>
+        <tr><th scope="row">Cost, weight, power</th><td>Lower</td><td>Higher: extra computer, power and cooling</td></tr>
+        <tr><th scope="row">Integration effort</th><td>Simple, off-the-shelf autopilot workflow</td><td>More software, testing and safety assurance</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
