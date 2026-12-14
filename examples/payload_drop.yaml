@@ -1,0 +1,26 @@
+name: payload_drop
+description: Release a payload servo from an RC switch, only when flying above a safe altitude.
+vehicle: copter
+target: ardupilot-lua   # set_servo is ArduPilot-only
+rate_hz: 10
+param_prefix: PDRP_
+
+params:
+  - name: MIN_ALT
+    default: 5
+    min: 1
+    max: 100
+    description: Minimum altitude for release (m)
+
+rules:
+  - name: release
+    when: rc.ch[8] > 1800 and vehicle.in_air and position.alt_rel_m > param.MIN_ALT
+    for_s: 0.3
+    do:
+      - set_servo: {channel: 9, pwm: 1900}
+      - message: "Payload released"
+
+  - name: close
+    when: rc.ch[8] < 1200
+    do:
+      - set_servo: {channel: 9, pwm: 1100}

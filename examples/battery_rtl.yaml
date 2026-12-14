@@ -1,0 +1,35 @@
+name: battery_rtl
+description: Return home when the battery runs low, land if it becomes critical.
+vehicle: copter
+rate_hz: 2
+param_prefix: BRTL_
+
+params:
+  - name: LOW_V
+    default: 14.4
+    min: 9
+    max: 52
+    description: Voltage that triggers return to launch
+  - name: CRIT_V
+    default: 13.6
+    min: 9
+    max: 52
+    description: Voltage that triggers an immediate landing
+
+rules:
+  - name: low_battery
+    when: vehicle.armed and vehicle.in_air and param.CRIT_V <= battery.voltage < param.LOW_V
+    for_s: 5
+    do:
+      - set_mode: RTL
+      - message: "Battery low, returning home"
+        severity: warning
+
+  - name: critical_battery
+    when: vehicle.in_air and battery.voltage < param.CRIT_V
+    for_s: 3
+    once: true
+    do:
+      - set_mode: LAND
+      - message: "Battery critical, landing now"
+        severity: critical

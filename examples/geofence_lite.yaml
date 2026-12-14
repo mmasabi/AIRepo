@@ -1,0 +1,40 @@
+name: geofence_lite
+description: Simple cylinder fence; warn near the edge, return home on breach, warn on weak GPS.
+vehicle: copter
+rate_hz: 5
+param_prefix: GFL_
+
+params:
+  - name: RADIUS
+    default: 300
+    min: 20
+    max: 5000
+    description: Fence radius from home (m)
+  - name: ALT_MAX
+    default: 120
+    min: 10
+    max: 500
+    description: Maximum altitude above home (m)
+
+rules:
+  - name: near_edge
+    when: vehicle.in_air and home.distance_m > param.RADIUS * 0.9
+    for_s: 1
+    do:
+      - message: "Approaching fence edge"
+        severity: warning
+
+  - name: breach
+    when: vehicle.in_air and (home.distance_m > param.RADIUS or position.alt_rel_m > param.ALT_MAX)
+    for_s: 1
+    do:
+      - set_mode: RTL
+      - message: "Fence breached, RTL"
+        severity: critical
+
+  - name: weak_gps
+    when: vehicle.armed and (gps.fix_type < 3 or gps.num_sats < 6)
+    for_s: 3
+    do:
+      - message: "GPS degraded"
+        severity: warning
