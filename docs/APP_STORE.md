@@ -23,6 +23,7 @@ Sign in with your Apple account when asked. Expo creates the certificates.
 Install the build through TestFlight. Check that "Open Talabat" and "Open InstaShop" do what you expect, and cook-test the recipes.
 
 ## 5. Fill in App Store Connect
+- Availability: United Arab Emirates only. Primary language: English (UK).
 - Category: Food & Drink. Price: Free.
 - Subtitle: `Meal plans & grocery lists`
 - Description: `Plan a week of meals in one tap. Choose how many people you cook for and what to avoid, swap anything you don't fancy, and get a single grocery list with the quantities added up. Then copy items into your favourite delivery app and keep track of what you spend.`

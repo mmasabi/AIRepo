@@ -1,6 +1,5 @@
 import { ScrollView, Text, View } from 'react-native';
 import { Slot } from '../data/recipes';
-import { CURRENCIES } from '../logic/orders';
 import { Avoid, createMeals, refitMeals, SLOTS, toIsoDate } from '../logic/planner';
 import { AppState, Update } from '../store';
 import { Button, C, Card, Chip, u } from '../ui';
@@ -45,10 +44,6 @@ export function SettingsScreen({ state, update }: { state: AppState; update: Upd
       <Card style={{ backgroundColor: C.warnBg }}>
         <Text style={{ color: C.warn, lineHeight: 20 }}>Allergies: this filters recipes by typical ingredients only. Brands and traces vary, so always check labels.</Text>
       </Card>
-      <Text style={u.h2}>Currency</Text>
-      <View style={u.wrap}>
-        {CURRENCIES.map((c) => <Chip key={c} label={c} on={c === state.currency} onPress={() => update(() => ({ currency: c }))} />)}
-      </View>
       {!state.onboarded ? (
         <Button title="Plan my week" onPress={() => update((s) => ({ onboarded: true, plan: { startDate: toIsoDate(new Date()), meals: createMeals(s.slots, s.avoid) } }))} />
       ) : (

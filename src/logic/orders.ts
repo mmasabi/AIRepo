@@ -8,7 +8,7 @@ export type Order = { id: string; shop: ShopId; date: string; amount: number; it
  * its partner or referral link replaces `url` here.
  */
 export const SHOPS: Shop[] = [
-  { id: 'talabat', name: 'Talabat', url: 'https://www.talabat.com' },
+  { id: 'talabat', name: 'Talabat', url: 'https://www.talabat.com/uae/groceries' },
   { id: 'instashop', name: 'InstaShop', url: 'https://instashop.com' },
 ];
 
@@ -29,8 +29,8 @@ export function monthTotal(orders: Order[], month: string): number {
   return orders.filter((o) => o.date.startsWith(month)).reduce((sum, o) => sum + o.amount, 0);
 }
 
-export const CURRENCIES = ['AED', 'EGP', 'SAR', 'KWD', 'QAR', 'BHD', 'OMR'] as const;
-export type Currency = (typeof CURRENCIES)[number];
+/** The app launches in the UAE, so it always uses AED for now. Other countries need a picker in settings. */
+export type Currency = 'AED' | 'EGP' | 'SAR' | 'KWD' | 'QAR' | 'BHD' | 'OMR';
 
 export function formatMoney(amount: number, currency: Currency): string {
   const decimals = currency === 'KWD' || currency === 'BHD' || currency === 'OMR' ? 3 : 2;
